@@ -157,6 +157,19 @@ header h1{margin-right:0}#togs{display:flex;gap:14px}header{column-gap:14px}
 .touch[data-ph=result] #wall{flex:0 0 calc(24% + var(--st))}
 .touch #panel{padding:18px 16px calc(12px + var(--sb))}
 .touch[data-ph=climb] #panel{padding:12px 0 calc(4px + var(--sb))}
+/* iPhone keyboard proportions: --u is 1/1184 of the screen width; key 97.7 x 126, gaps 18.5 and 33 */
+.touch #pad{--u:calc(min(100vw,500px)/1184);width:calc(1184*var(--u));max-width:none;padding:0 calc(11*var(--u))}
+.touch #pad button{flex:0 0 calc(var(--g)*10%)!important;max-width:none;padding:calc(16.5*var(--u)) calc(9.25*var(--u))}
+.touch #pad i{display:none}
+.touch #pad.sym div:nth-child(4) button{flex-basis:calc(100%/12)!important;padding-inline:calc(7*var(--u))}
+.touch #pad button span{height:calc(126*var(--u));border:0;border-radius:calc(25*var(--u));font-size:22px}
+.touch #pad .big span{font-size:16px}
+.touch #pad .shift{padding-right:calc(32*var(--u))}
+.touch #pad .dot{padding-left:calc(32*var(--u))}
+/* five symbol rows fit the same total height, so the wall doesn't jump */
+.touch #pad.sym button{padding-block:calc(12.6*var(--u))}
+.touch #pad.sym button span{height:calc(102*var(--u));font-size:20px}
+.touch #pad.sym .big span{font-size:16px}
 }
 @media(orientation:landscape){
 .touch #wall{padding-bottom:var(--sb)}
@@ -374,9 +387,9 @@ const want=()=>{const w=words[wi];return !w?'':ci<w.length?w[ci]:' '};
 /* thumb keyboard: presses land on pointerdown, so fast two-thumb typing is never dropped */
 let layer='abc',up=false;
 const PAD={abc:['qwertyuiop','asdfghjkl','zxcvbnm'],sym:['1234567890',`-/:;()$&@"`,`.,?!'#%*+=`,'[]{}<>_\\|~^`']};
-const btn=(k,l,c='',g=1)=>`<button type="button" class="${c}" data-k="${esc(k)}" data-l="${esc(l)}" style="flex-grow:${g}" aria-label="${esc(k==' '?'space':k=='up'?'shift':l)}"><span>${l=='shift'?'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7.5 8H13v6.5H7V10.5H2.5z" fill="currentColor"/></svg>':esc(l)}</span></button>`;
+const btn=(k,l,c='',g=1)=>`<button type="button" class="${c}" data-k="${esc(k)}" data-l="${esc(l)}" style="flex-grow:${g};--g:${g}" aria-label="${esc(k==' '?'space':k=='up'?'shift':l)}"><span>${l=='shift'?'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7.5 8H13v6.5H7V10.5H2.5z" fill="currentColor"/></svg>':esc(l)}</span></button>`;
 function drawPad(){if(!touch)return;const s=layer=='sym';$('pad').className=s?'sym':'';
- $('pad').innerHTML=PAD[layer].map((r,i)=>'<div>'+(!s&&i==1?'<i style="flex:.5"></i>':'')+(!s&&i==2?btn('up','shift','big'+(up?' on':''),1.5):'')+[...r].map(c=>{const u=up&&!s?c.toUpperCase():c;return btn(u,u)}).join('')+(!s&&i==1?'<i style="flex:.5"></i>':'')+(!s&&i==2?[...",."].map(c=>btn(c,c,'',.75)).join(''):'')+'</div>').join('')+'<div>'+btn('layer',s?'abc':'123','big',2)+(s?'':btn("'","'"))+btn(' ','space','big',s?6:5)+(s?'':btn('?','?'))+'</div>';
+ $('pad').innerHTML=PAD[layer].map((r,i)=>'<div>'+(!s&&i==1?'<i style="flex:.5"></i>':'')+(!s&&i==2?btn('up','shift','big shift'+(up?' on':''),1.5):'')+[...r].map(c=>{const u=up&&!s?c.toUpperCase():c;return btn(u,u)}).join('')+(!s&&i==1?'<i style="flex:.5"></i>':'')+(!s&&i==2?btn('.','.','dot',1.5):'')+'</div>').join('')+'<div>'+btn('layer',s?'abc':'123','big',1.25)+(s?'':btn("'","'",'',1.25))+btn(' ','space','big',s?8.75:5)+(s?'':btn(',',',','',1.25)+btn('?','?','',1.25))+'</div>';
  padNext()}
 const padKey=c=>[...$('pad').querySelectorAll('button')].find(b=>b.dataset.k===c);
 function padNext(){if(!touch)return;$('pad').querySelector('.next')?.classList.remove('next');if(!sv.kb||st=='over')return;const c=want();if(!c||(route().id=='dark'&&ci>0&&c!=' '))return;
